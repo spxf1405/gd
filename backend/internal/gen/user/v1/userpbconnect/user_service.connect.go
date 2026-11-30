@@ -6,9 +6,9 @@ package userpbconnect
 
 import (
 	v1 "backend/internal/gen/user/v1"
-	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+	connect_go "github.com/bufbuild/connect-go"
 	http "net/http"
 	strings "strings"
 )
@@ -18,7 +18,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect_go.IsAtLeastVersion0_1_0
 
 const (
 	// UserServiceName is the fully-qualified name of the UserService service.
@@ -42,8 +42,8 @@ const (
 
 // UserServiceClient is a client for the user.v1.UserService service.
 type UserServiceClient interface {
-	GetUserByID(context.Context, *connect.Request[v1.GetUserByIDRequest]) (*connect.Response[v1.GetUserByIDResponse], error)
-	GetUserByName(context.Context, *connect.Request[v1.GetUserByNameRequest]) (*connect.Response[v1.GetUserByNameResponse], error)
+	GetUserByID(context.Context, *connect_go.Request[v1.GetUserByIDRequest]) (*connect_go.Response[v1.GetUserByIDResponse], error)
+	GetUserByName(context.Context, *connect_go.Request[v1.GetUserByNameRequest]) (*connect_go.Response[v1.GetUserByNameResponse], error)
 }
 
 // NewUserServiceClient constructs a client for the user.v1.UserService service. By default, it uses
@@ -53,45 +53,42 @@ type UserServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) UserServiceClient {
+func NewUserServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) UserServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	userServiceMethods := v1.File_user_v1_user_service_proto.Services().ByName("UserService").Methods()
 	return &userServiceClient{
-		getUserByID: connect.NewClient[v1.GetUserByIDRequest, v1.GetUserByIDResponse](
+		getUserByID: connect_go.NewClient[v1.GetUserByIDRequest, v1.GetUserByIDResponse](
 			httpClient,
 			baseURL+UserServiceGetUserByIDProcedure,
-			connect.WithSchema(userServiceMethods.ByName("GetUserByID")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		getUserByName: connect.NewClient[v1.GetUserByNameRequest, v1.GetUserByNameResponse](
+		getUserByName: connect_go.NewClient[v1.GetUserByNameRequest, v1.GetUserByNameResponse](
 			httpClient,
 			baseURL+UserServiceGetUserByNameProcedure,
-			connect.WithSchema(userServiceMethods.ByName("GetUserByName")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
 
 // userServiceClient implements UserServiceClient.
 type userServiceClient struct {
-	getUserByID   *connect.Client[v1.GetUserByIDRequest, v1.GetUserByIDResponse]
-	getUserByName *connect.Client[v1.GetUserByNameRequest, v1.GetUserByNameResponse]
+	getUserByID   *connect_go.Client[v1.GetUserByIDRequest, v1.GetUserByIDResponse]
+	getUserByName *connect_go.Client[v1.GetUserByNameRequest, v1.GetUserByNameResponse]
 }
 
 // GetUserByID calls user.v1.UserService.GetUserByID.
-func (c *userServiceClient) GetUserByID(ctx context.Context, req *connect.Request[v1.GetUserByIDRequest]) (*connect.Response[v1.GetUserByIDResponse], error) {
+func (c *userServiceClient) GetUserByID(ctx context.Context, req *connect_go.Request[v1.GetUserByIDRequest]) (*connect_go.Response[v1.GetUserByIDResponse], error) {
 	return c.getUserByID.CallUnary(ctx, req)
 }
 
 // GetUserByName calls user.v1.UserService.GetUserByName.
-func (c *userServiceClient) GetUserByName(ctx context.Context, req *connect.Request[v1.GetUserByNameRequest]) (*connect.Response[v1.GetUserByNameResponse], error) {
+func (c *userServiceClient) GetUserByName(ctx context.Context, req *connect_go.Request[v1.GetUserByNameRequest]) (*connect_go.Response[v1.GetUserByNameResponse], error) {
 	return c.getUserByName.CallUnary(ctx, req)
 }
 
 // UserServiceHandler is an implementation of the user.v1.UserService service.
 type UserServiceHandler interface {
-	GetUserByID(context.Context, *connect.Request[v1.GetUserByIDRequest]) (*connect.Response[v1.GetUserByIDResponse], error)
-	GetUserByName(context.Context, *connect.Request[v1.GetUserByNameRequest]) (*connect.Response[v1.GetUserByNameResponse], error)
+	GetUserByID(context.Context, *connect_go.Request[v1.GetUserByIDRequest]) (*connect_go.Response[v1.GetUserByIDResponse], error)
+	GetUserByName(context.Context, *connect_go.Request[v1.GetUserByNameRequest]) (*connect_go.Response[v1.GetUserByNameResponse], error)
 }
 
 // NewUserServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -99,19 +96,16 @@ type UserServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	userServiceMethods := v1.File_user_v1_user_service_proto.Services().ByName("UserService").Methods()
-	userServiceGetUserByIDHandler := connect.NewUnaryHandler(
+func NewUserServiceHandler(svc UserServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
+	userServiceGetUserByIDHandler := connect_go.NewUnaryHandler(
 		UserServiceGetUserByIDProcedure,
 		svc.GetUserByID,
-		connect.WithSchema(userServiceMethods.ByName("GetUserByID")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	userServiceGetUserByNameHandler := connect.NewUnaryHandler(
+	userServiceGetUserByNameHandler := connect_go.NewUnaryHandler(
 		UserServiceGetUserByNameProcedure,
 		svc.GetUserByName,
-		connect.WithSchema(userServiceMethods.ByName("GetUserByName")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/user.v1.UserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -128,10 +122,10 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 // UnimplementedUserServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedUserServiceHandler struct{}
 
-func (UnimplementedUserServiceHandler) GetUserByID(context.Context, *connect.Request[v1.GetUserByIDRequest]) (*connect.Response[v1.GetUserByIDResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("user.v1.UserService.GetUserByID is not implemented"))
+func (UnimplementedUserServiceHandler) GetUserByID(context.Context, *connect_go.Request[v1.GetUserByIDRequest]) (*connect_go.Response[v1.GetUserByIDResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("user.v1.UserService.GetUserByID is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) GetUserByName(context.Context, *connect.Request[v1.GetUserByNameRequest]) (*connect.Response[v1.GetUserByNameResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("user.v1.UserService.GetUserByName is not implemented"))
+func (UnimplementedUserServiceHandler) GetUserByName(context.Context, *connect_go.Request[v1.GetUserByNameRequest]) (*connect_go.Response[v1.GetUserByNameResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("user.v1.UserService.GetUserByName is not implemented"))
 }

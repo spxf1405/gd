@@ -151,64 +151,70 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 
 	defer tx.Rollback(ctx)
 
-	var selectTournamentQuery = `
+	
+	var selectMatchForUpdateQuery = `
 		SELECT
-			tournament.status,
-			round.raceTo,
+			t.status AS tournament_status,
+			r.race_to,
+			m.status AS match_status,
+
 			COALESCE(
 				(
 					SELECT json_agg(
 						json_build_object(
-							'participant_id', participant.id,
-							'participant_name', player.name,
-							'slot', match_participant.slot,
-							'score', match_participant.score,
-							'isWinner', match_participant.isWinner
+							'participant_id', p.id,
+							'participant_name', pl.name,
+							'slot', mp.slot,
+							'score', mp.score,
+							'is_winner', mp.is_winner
 						)
+						ORDER BY mp.slot
 					)
-					FROM 
-						gd_match_participants match_participant
-					JOIN gd_participants participant
-						ON participant.id = match_participant.participant_id
-					JOIN gd_players player
-						ON player.id = participant.player_id
-					WHERE
-						match_participant.match_id = m.id
+					FROM gd_match_participants mp
+					JOIN gd_participants p
+						ON p.id = mp.participant_id
+					JOIN gd_players pl
+						ON pl.id = p.player_id
+					WHERE mp.match_id = m.id
 				),
 				'[]'::json
 			) AS participants,
+
 			json_build_object(
 				'winner_next_match',
 				(
 					SELECT json_build_object(
-						'id', m1.id
+						'id', wm.id,
+						'status', wm.status
 					)
-					FROM gd_matches m1
-					WHERE m1.id = m.winner_next_match_id
-				)
-				'loser_next_match', 
+					FROM gd_matches wm
+					WHERE wm.id = m.winner_next_match_id
+				),
+				'loser_next_match',
 				(
 					SELECT json_build_object(
-						'id', m1.id
+						'id', lm.id,
+						'status', lm.status
 					)
-					FROM gd_matches m1
-					WHERE m1.id = m.loser_next_match_id
+					FROM gd_matches lm
+					WHERE lm.id = m.loser_next_match_id
 				)
-			) AS matches
-		FROM
-			gd_matches m
-		JOIN
-			gd_rounds round ON m.round_id = round.id
-		JOIN
-			gd_brackets bracket ON round.bracket_id = bracket.id
-		JOIN
-			gd_tournaments tournament ON bracket.tournament_id = tournament.id
-		WHERE
-			m.id = $1
+			) AS next_matches
+
+		FROM gd_matches m
+		JOIN gd_rounds r
+			ON r.id = m.round_id
+		JOIN gd_brackets b
+			ON b.id = r.bracket_id
+		JOIN gd_tournaments t
+			ON t.id = b.tournament_id
+
+		WHERE m.id = $1
+
 		FOR UPDATE OF m;
 	`
 
-	var tournamentStatus, roundRaceTo sql.NullInt32
+	var tournamentStatus, roundRaceTo, matchStatus sql.NullInt32
 
 	type Participant struct {
 		ParticipantID   string `json:"participant_id"`
@@ -218,10 +224,23 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 		IsWinner		bool   `json:"isWinner"`
 	}
 
+	type NextMatch struct {
+		ID     string `json:"id"`
+		Status int16  `json:"status"`
+	}
+
+	type NextMatches struct {
+		Winner *NextMatch `json:"winner_next_match"`
+		Loser  *NextMatch `json:"loser_next_match"`
+	}
+
 	var participants []Participant
 	var participantsRaw []byte
 
-	err = tx.QueryRow(ctx, selectTournamentQuery, matchId).Scan(&tournamentStatus, &roundRaceTo, &participantsRaw)
+	var nextMatches NextMatches
+	var nextMatchesRaw []byte
+
+	err = tx.QueryRow(ctx, selectTournamentQuery, matchId).Scan(&tournamentStatus, &roundRaceTo, &matchStatus, &participantsRaw, &nextMatchesRaw)
 
 	if err != nil {
 		logger.Error("error", zap.Error(err))
@@ -229,7 +248,13 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 	}
 
 	err = json.Unmarshal(participantsRaw, &participants)
-	if err != nil {
+	if err != nil {	
+		logger.Error("participants are not correct")
+		return err
+	}
+
+	err = json.Unmarshal(nextMatchesRaw, &nextMatches)
+	if err != nil {	
 		logger.Error("participants are not correct")
 		return err
 	}

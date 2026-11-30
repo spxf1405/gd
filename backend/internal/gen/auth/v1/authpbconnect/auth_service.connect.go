@@ -6,9 +6,9 @@ package authpbconnect
 
 import (
 	v1 "backend/internal/gen/auth/v1"
-	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+	connect_go "github.com/bufbuild/connect-go"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
@@ -19,7 +19,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect_go.IsAtLeastVersion0_1_0
 
 const (
 	// AuthServiceName is the fully-qualified name of the AuthService service.
@@ -44,8 +44,8 @@ const (
 
 // AuthServiceClient is a client for the auth.v1.AuthService service.
 type AuthServiceClient interface {
-	LoginWithGoogle(context.Context, *connect.Request[v1.AuthWithGoogleRequest]) (*connect.Response[v1.AuthWithGoogleResponse], error)
-	RefreshToken(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[v1.AccessToken], error)
+	LoginWithGoogle(context.Context, *connect_go.Request[v1.AuthWithGoogleRequest]) (*connect_go.Response[v1.AuthWithGoogleResponse], error)
+	RefreshToken(context.Context, *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.AccessToken], error)
 }
 
 // NewAuthServiceClient constructs a client for the auth.v1.AuthService service. By default, it uses
@@ -55,45 +55,42 @@ type AuthServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AuthServiceClient {
+func NewAuthServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) AuthServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	authServiceMethods := v1.File_auth_v1_auth_service_proto.Services().ByName("AuthService").Methods()
 	return &authServiceClient{
-		loginWithGoogle: connect.NewClient[v1.AuthWithGoogleRequest, v1.AuthWithGoogleResponse](
+		loginWithGoogle: connect_go.NewClient[v1.AuthWithGoogleRequest, v1.AuthWithGoogleResponse](
 			httpClient,
 			baseURL+AuthServiceLoginWithGoogleProcedure,
-			connect.WithSchema(authServiceMethods.ByName("LoginWithGoogle")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		refreshToken: connect.NewClient[emptypb.Empty, v1.AccessToken](
+		refreshToken: connect_go.NewClient[emptypb.Empty, v1.AccessToken](
 			httpClient,
 			baseURL+AuthServiceRefreshTokenProcedure,
-			connect.WithSchema(authServiceMethods.ByName("RefreshToken")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
 
 // authServiceClient implements AuthServiceClient.
 type authServiceClient struct {
-	loginWithGoogle *connect.Client[v1.AuthWithGoogleRequest, v1.AuthWithGoogleResponse]
-	refreshToken    *connect.Client[emptypb.Empty, v1.AccessToken]
+	loginWithGoogle *connect_go.Client[v1.AuthWithGoogleRequest, v1.AuthWithGoogleResponse]
+	refreshToken    *connect_go.Client[emptypb.Empty, v1.AccessToken]
 }
 
 // LoginWithGoogle calls auth.v1.AuthService.LoginWithGoogle.
-func (c *authServiceClient) LoginWithGoogle(ctx context.Context, req *connect.Request[v1.AuthWithGoogleRequest]) (*connect.Response[v1.AuthWithGoogleResponse], error) {
+func (c *authServiceClient) LoginWithGoogle(ctx context.Context, req *connect_go.Request[v1.AuthWithGoogleRequest]) (*connect_go.Response[v1.AuthWithGoogleResponse], error) {
 	return c.loginWithGoogle.CallUnary(ctx, req)
 }
 
 // RefreshToken calls auth.v1.AuthService.RefreshToken.
-func (c *authServiceClient) RefreshToken(ctx context.Context, req *connect.Request[emptypb.Empty]) (*connect.Response[v1.AccessToken], error) {
+func (c *authServiceClient) RefreshToken(ctx context.Context, req *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.AccessToken], error) {
 	return c.refreshToken.CallUnary(ctx, req)
 }
 
 // AuthServiceHandler is an implementation of the auth.v1.AuthService service.
 type AuthServiceHandler interface {
-	LoginWithGoogle(context.Context, *connect.Request[v1.AuthWithGoogleRequest]) (*connect.Response[v1.AuthWithGoogleResponse], error)
-	RefreshToken(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[v1.AccessToken], error)
+	LoginWithGoogle(context.Context, *connect_go.Request[v1.AuthWithGoogleRequest]) (*connect_go.Response[v1.AuthWithGoogleResponse], error)
+	RefreshToken(context.Context, *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.AccessToken], error)
 }
 
 // NewAuthServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -101,19 +98,16 @@ type AuthServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	authServiceMethods := v1.File_auth_v1_auth_service_proto.Services().ByName("AuthService").Methods()
-	authServiceLoginWithGoogleHandler := connect.NewUnaryHandler(
+func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
+	authServiceLoginWithGoogleHandler := connect_go.NewUnaryHandler(
 		AuthServiceLoginWithGoogleProcedure,
 		svc.LoginWithGoogle,
-		connect.WithSchema(authServiceMethods.ByName("LoginWithGoogle")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	authServiceRefreshTokenHandler := connect.NewUnaryHandler(
+	authServiceRefreshTokenHandler := connect_go.NewUnaryHandler(
 		AuthServiceRefreshTokenProcedure,
 		svc.RefreshToken,
-		connect.WithSchema(authServiceMethods.ByName("RefreshToken")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/auth.v1.AuthService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -130,10 +124,10 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 // UnimplementedAuthServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAuthServiceHandler struct{}
 
-func (UnimplementedAuthServiceHandler) LoginWithGoogle(context.Context, *connect.Request[v1.AuthWithGoogleRequest]) (*connect.Response[v1.AuthWithGoogleResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("auth.v1.AuthService.LoginWithGoogle is not implemented"))
+func (UnimplementedAuthServiceHandler) LoginWithGoogle(context.Context, *connect_go.Request[v1.AuthWithGoogleRequest]) (*connect_go.Response[v1.AuthWithGoogleResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("auth.v1.AuthService.LoginWithGoogle is not implemented"))
 }
 
-func (UnimplementedAuthServiceHandler) RefreshToken(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[v1.AccessToken], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("auth.v1.AuthService.RefreshToken is not implemented"))
+func (UnimplementedAuthServiceHandler) RefreshToken(context.Context, *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.AccessToken], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("auth.v1.AuthService.RefreshToken is not implemented"))
 }

@@ -2,8 +2,8 @@
 // @generated from file match/v1/match.proto (package match.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { MatchParticipant } from "../../participant/v1/participant_pb";
 import { file_participant_v1_participant } from "../../participant/v1/participant_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file match/v1/match.proto.
  */
 export const file_match_v1_match: GenFile = /*@__PURE__*/
-  fileDesc("ChRtYXRjaC92MS9tYXRjaC5wcm90bxIIbWF0Y2gudjEiyQMKBU1hdGNoEgoKAmlkGAEgASgJEhUKDWRpc3BsYXlfb3JkZXIYAiABKAUSEwoLbWF0Y2hfaW5kZXgYAyABKAUSDQoFcm91bmQYBCABKAUSFAoMdG90YWxfcm91bmRzGAUgASgFEgwKBHNpZGUYBiABKAkSDwoHcGxheWVycxgHIAMoCRIOCgZ3aW5uZXIYCCABKAkSEwoLaXNfYXV0b193aW4YCSABKAgSEgoKaXNfc2tpcHBlZBgKIAEoCBIhCgRkYXRhGAsgASgLMhMubWF0Y2gudjEuTWF0Y2hEYXRhEiQKCHBvc2l0aW9uGAwgASgLMhIubWF0Y2gudjEuUG9zaXRpb24SEAoIcm91bmRfaWQYDSABKAkSNgoMcGFydGljaXBhbnRzGA4gAygLMiAucGFydGljaXBhbnQudjEuTWF0Y2hQYXJ0aWNpcGFudBIcChR3aW5uZXJfbmV4dF9tYXRjaF9pZBgPIAEoCRIeChZ3aW5uZXJfbmV4dF9tYXRjaF9zbG90GBAgASgJEhsKE2xvc2VyX25leHRfbWF0Y2hfaWQYESABKAkSHQoVbG9zZXJfbmV4dF9tYXRjaF9zbG90GBIgASgJIhoKCU1hdGNoRGF0YRINCgVsYWJlbBgBIAEoCSIgCghQb3NpdGlvbhIJCgF4GAEgASgFEgkKAXkYAiABKAVCJ1olYmFja2VuZC9pbnRlcm5hbC9nZW4vbWF0Y2gvdjE7bWF0Y2hwYmIGcHJvdG8z", [file_participant_v1_participant]);
+  fileDesc("ChRtYXRjaC92MS9tYXRjaC5wcm90bxIIbWF0Y2gudjEi6wMKBU1hdGNoEgoKAmlkGAEgASgJEhUKDWRpc3BsYXlfb3JkZXIYAiABKAUSEwoLbWF0Y2hfaW5kZXgYAyABKAUSDQoFcm91bmQYBCABKAUSFAoMdG90YWxfcm91bmRzGAUgASgFEgwKBHNpZGUYBiABKAkSDwoHcGxheWVycxgHIAMoCRIOCgZ3aW5uZXIYCCABKAkSEwoLaXNfYXV0b193aW4YCSABKAgSEgoKaXNfc2tpcHBlZBgKIAEoCBIhCgRkYXRhGAsgASgLMhMubWF0Y2gudjEuTWF0Y2hEYXRhEiQKCHBvc2l0aW9uGAwgASgLMhIubWF0Y2gudjEuUG9zaXRpb24SEAoIcm91bmRfaWQYDSABKAkSNgoMcGFydGljaXBhbnRzGA4gAygLMiAucGFydGljaXBhbnQudjEuTWF0Y2hQYXJ0aWNpcGFudBIcChR3aW5uZXJfbmV4dF9tYXRjaF9pZBgPIAEoCRIeChZ3aW5uZXJfbmV4dF9tYXRjaF9zbG90GBAgASgJEhsKE2xvc2VyX25leHRfbWF0Y2hfaWQYESABKAkSHQoVbG9zZXJfbmV4dF9tYXRjaF9zbG90GBIgASgJEiAKBnN0YXR1cxgTIAEoDjIQLm1hdGNoLnYxLlN0YXR1cyIaCglNYXRjaERhdGESDQoFbGFiZWwYASABKAkiIAoIUG9zaXRpb24SCQoBeBgBIAEoBRIJCgF5GAIgASgFKlIKBlN0YXR1cxILCgdQRU5ESU5HEAASDwoLSU5fUFJPR1JFU1MQARINCglDT01QTEVURUQQAhINCglDQU5DRUxMRUQQAxIMCghXQUxLT1ZFUhAEQidaJWJhY2tlbmQvaW50ZXJuYWwvZ2VuL21hdGNoL3YxO21hdGNocGJiBnByb3RvMw", [file_participant_v1_participant]);
 
 /**
  * @generated from message match.v1.Match
@@ -107,6 +107,11 @@ export type Match = Message<"match.v1.Match"> & {
    * @generated from field: string loser_next_match_slot = 18;
    */
   loserNextMatchSlot: string;
+
+  /**
+   * @generated from field: match.v1.Status status = 19;
+   */
+  status: Status;
 };
 
 /**
@@ -154,4 +159,40 @@ export type Position = Message<"match.v1.Position"> & {
  */
 export const PositionSchema: GenMessage<Position> = /*@__PURE__*/
   messageDesc(file_match_v1_match, 2);
+
+/**
+ * @generated from enum match.v1.Status
+ */
+export enum Status {
+  /**
+   * @generated from enum value: PENDING = 0;
+   */
+  PENDING = 0,
+
+  /**
+   * @generated from enum value: IN_PROGRESS = 1;
+   */
+  IN_PROGRESS = 1,
+
+  /**
+   * @generated from enum value: COMPLETED = 2;
+   */
+  COMPLETED = 2,
+
+  /**
+   * @generated from enum value: CANCELLED = 3;
+   */
+  CANCELLED = 3,
+
+  /**
+   * @generated from enum value: WALKOVER = 4;
+   */
+  WALKOVER = 4,
+}
+
+/**
+ * Describes the enum match.v1.Status.
+ */
+export const StatusSchema: GenEnum<Status> = /*@__PURE__*/
+  enumDesc(file_match_v1_match, 0);
 

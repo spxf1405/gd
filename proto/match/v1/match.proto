@@ -25,7 +25,18 @@ message Match {
   string                                   winner_next_match_slot = 16;
   string                                   loser_next_match_id    = 17;
   string                                   loser_next_match_slot  = 18;
+  Status                                   status                 = 19;
 }
+
+enum Status {
+  PENDING     = 0;
+  IN_PROGRESS = 1;
+  COMPLETED   = 2;
+  CANCELLED   = 3;
+  WALKOVER    = 4;
+}
+
+
 
 message MatchData {
   string label = 1;

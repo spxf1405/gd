@@ -22,6 +22,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type Status int32
+
+const (
+	Status_PENDING     Status = 0
+	Status_IN_PROGRESS Status = 1
+	Status_COMPLETED   Status = 2
+	Status_CANCELLED   Status = 3
+	Status_WALKOVER    Status = 4
+)
+
+// Enum value maps for Status.
+var (
+	Status_name = map[int32]string{
+		0: "PENDING",
+		1: "IN_PROGRESS",
+		2: "COMPLETED",
+		3: "CANCELLED",
+		4: "WALKOVER",
+	}
+	Status_value = map[string]int32{
+		"PENDING":     0,
+		"IN_PROGRESS": 1,
+		"COMPLETED":   2,
+		"CANCELLED":   3,
+		"WALKOVER":    4,
+	}
+)
+
+func (x Status) Enum() *Status {
+	p := new(Status)
+	*p = x
+	return p
+}
+
+func (x Status) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Status) Descriptor() protoreflect.EnumDescriptor {
+	return file_match_v1_match_proto_enumTypes[0].Descriptor()
+}
+
+func (Status) Type() protoreflect.EnumType {
+	return &file_match_v1_match_proto_enumTypes[0]
+}
+
+func (x Status) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Status.Descriptor instead.
+func (Status) EnumDescriptor() ([]byte, []int) {
+	return file_match_v1_match_proto_rawDescGZIP(), []int{0}
+}
+
 type Match struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	Id                  string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -42,6 +97,7 @@ type Match struct {
 	WinnerNextMatchSlot string                 `protobuf:"bytes,16,opt,name=winner_next_match_slot,json=winnerNextMatchSlot,proto3" json:"winner_next_match_slot,omitempty"`
 	LoserNextMatchId    string                 `protobuf:"bytes,17,opt,name=loser_next_match_id,json=loserNextMatchId,proto3" json:"loser_next_match_id,omitempty"`
 	LoserNextMatchSlot  string                 `protobuf:"bytes,18,opt,name=loser_next_match_slot,json=loserNextMatchSlot,proto3" json:"loser_next_match_slot,omitempty"`
+	Status              Status                 `protobuf:"varint,19,opt,name=status,proto3,enum=match.v1.Status" json:"status,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -202,6 +258,13 @@ func (x *Match) GetLoserNextMatchSlot() string {
 	return ""
 }
 
+func (x *Match) GetStatus() Status {
+	if x != nil {
+		return x.Status
+	}
+	return Status_PENDING
+}
+
 type MatchData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
@@ -302,7 +365,7 @@ var File_match_v1_match_proto protoreflect.FileDescriptor
 
 const file_match_v1_match_proto_rawDesc = "" +
 	"\n" +
-	"\x14match/v1/match.proto\x12\bmatch.v1\x1a participant/v1/participant.proto\"\x9d\x05\n" +
+	"\x14match/v1/match.proto\x12\bmatch.v1\x1a participant/v1/participant.proto\"\xc7\x05\n" +
 	"\x05Match\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
 	"\rdisplay_order\x18\x02 \x01(\x05R\fdisplayOrder\x12\x1f\n" +
@@ -324,12 +387,19 @@ const file_match_v1_match_proto_rawDesc = "" +
 	"\x14winner_next_match_id\x18\x0f \x01(\tR\x11winnerNextMatchId\x123\n" +
 	"\x16winner_next_match_slot\x18\x10 \x01(\tR\x13winnerNextMatchSlot\x12-\n" +
 	"\x13loser_next_match_id\x18\x11 \x01(\tR\x10loserNextMatchId\x121\n" +
-	"\x15loser_next_match_slot\x18\x12 \x01(\tR\x12loserNextMatchSlot\"!\n" +
+	"\x15loser_next_match_slot\x18\x12 \x01(\tR\x12loserNextMatchSlot\x12(\n" +
+	"\x06status\x18\x13 \x01(\x0e2\x10.match.v1.StatusR\x06status\"!\n" +
 	"\tMatchData\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\tR\x05label\"&\n" +
 	"\bPosition\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
-	"\x01y\x18\x02 \x01(\x05R\x01yB'Z%backend/internal/gen/match/v1;matchpbb\x06proto3"
+	"\x01y\x18\x02 \x01(\x05R\x01y*R\n" +
+	"\x06Status\x12\v\n" +
+	"\aPENDING\x10\x00\x12\x0f\n" +
+	"\vIN_PROGRESS\x10\x01\x12\r\n" +
+	"\tCOMPLETED\x10\x02\x12\r\n" +
+	"\tCANCELLED\x10\x03\x12\f\n" +
+	"\bWALKOVER\x10\x04B'Z%backend/internal/gen/match/v1;matchpbb\x06proto3"
 
 var (
 	file_match_v1_match_proto_rawDescOnce sync.Once
@@ -343,22 +413,25 @@ func file_match_v1_match_proto_rawDescGZIP() []byte {
 	return file_match_v1_match_proto_rawDescData
 }
 
+var file_match_v1_match_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_match_v1_match_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_match_v1_match_proto_goTypes = []any{
-	(*Match)(nil),               // 0: match.v1.Match
-	(*MatchData)(nil),           // 1: match.v1.MatchData
-	(*Position)(nil),            // 2: match.v1.Position
-	(*v1.MatchParticipant)(nil), // 3: participant.v1.MatchParticipant
+	(Status)(0),                 // 0: match.v1.Status
+	(*Match)(nil),               // 1: match.v1.Match
+	(*MatchData)(nil),           // 2: match.v1.MatchData
+	(*Position)(nil),            // 3: match.v1.Position
+	(*v1.MatchParticipant)(nil), // 4: participant.v1.MatchParticipant
 }
 var file_match_v1_match_proto_depIdxs = []int32{
-	1, // 0: match.v1.Match.data:type_name -> match.v1.MatchData
-	2, // 1: match.v1.Match.position:type_name -> match.v1.Position
-	3, // 2: match.v1.Match.participants:type_name -> participant.v1.MatchParticipant
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 0: match.v1.Match.data:type_name -> match.v1.MatchData
+	3, // 1: match.v1.Match.position:type_name -> match.v1.Position
+	4, // 2: match.v1.Match.participants:type_name -> participant.v1.MatchParticipant
+	0, // 3: match.v1.Match.status:type_name -> match.v1.Status
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_match_v1_match_proto_init() }
@@ -371,13 +444,14 @@ func file_match_v1_match_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_match_v1_match_proto_rawDesc), len(file_match_v1_match_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_match_v1_match_proto_goTypes,
 		DependencyIndexes: file_match_v1_match_proto_depIdxs,
+		EnumInfos:         file_match_v1_match_proto_enumTypes,
 		MessageInfos:      file_match_v1_match_proto_msgTypes,
 	}.Build()
 	File_match_v1_match_proto = out.File

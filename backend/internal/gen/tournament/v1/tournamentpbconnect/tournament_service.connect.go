@@ -6,9 +6,9 @@ package tournamentpbconnect
 
 import (
 	v1 "backend/internal/gen/tournament/v1"
-	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+	connect_go "github.com/bufbuild/connect-go"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
@@ -19,7 +19,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect_go.IsAtLeastVersion0_1_0
 
 const (
 	// TournamentServiceName is the fully-qualified name of the TournamentService service.
@@ -56,12 +56,12 @@ const (
 
 // TournamentServiceClient is a client for the tournament.v1.TournamentService service.
 type TournamentServiceClient interface {
-	GetTournaments(context.Context, *connect.Request[v1.GetTournamentsRequestWrapper]) (*connect.Response[v1.GetTournamentsResponse], error)
-	GetTournamentByID(context.Context, *connect.Request[v1.GetTournamentByIDRequest]) (*connect.Response[v1.GetTournamentByIDResponse], error)
-	UpdateTournament(context.Context, *connect.Request[v1.UpdateTournamentRequest]) (*connect.Response[emptypb.Empty], error)
-	CreateTournament(context.Context, *connect.Request[v1.CreateTournamentRequest]) (*connect.Response[v1.CreateTournamentResponse], error)
-	DeleteTournament(context.Context, *connect.Request[v1.DeleteTournamentRequest]) (*connect.Response[v1.DeleteTournamentResponse], error)
-	ChangeTournamentStatus(context.Context, *connect.Request[v1.ChangeTournamentStatusRequest]) (*connect.Response[emptypb.Empty], error)
+	GetTournaments(context.Context, *connect_go.Request[v1.GetTournamentsRequestWrapper]) (*connect_go.Response[v1.GetTournamentsResponse], error)
+	GetTournamentByID(context.Context, *connect_go.Request[v1.GetTournamentByIDRequest]) (*connect_go.Response[v1.GetTournamentByIDResponse], error)
+	UpdateTournament(context.Context, *connect_go.Request[v1.UpdateTournamentRequest]) (*connect_go.Response[emptypb.Empty], error)
+	CreateTournament(context.Context, *connect_go.Request[v1.CreateTournamentRequest]) (*connect_go.Response[v1.CreateTournamentResponse], error)
+	DeleteTournament(context.Context, *connect_go.Request[v1.DeleteTournamentRequest]) (*connect_go.Response[v1.DeleteTournamentResponse], error)
+	ChangeTournamentStatus(context.Context, *connect_go.Request[v1.ChangeTournamentStatusRequest]) (*connect_go.Response[emptypb.Empty], error)
 }
 
 // NewTournamentServiceClient constructs a client for the tournament.v1.TournamentService service.
@@ -71,97 +71,90 @@ type TournamentServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewTournamentServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) TournamentServiceClient {
+func NewTournamentServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) TournamentServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	tournamentServiceMethods := v1.File_tournament_v1_tournament_service_proto.Services().ByName("TournamentService").Methods()
 	return &tournamentServiceClient{
-		getTournaments: connect.NewClient[v1.GetTournamentsRequestWrapper, v1.GetTournamentsResponse](
+		getTournaments: connect_go.NewClient[v1.GetTournamentsRequestWrapper, v1.GetTournamentsResponse](
 			httpClient,
 			baseURL+TournamentServiceGetTournamentsProcedure,
-			connect.WithSchema(tournamentServiceMethods.ByName("GetTournaments")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		getTournamentByID: connect.NewClient[v1.GetTournamentByIDRequest, v1.GetTournamentByIDResponse](
+		getTournamentByID: connect_go.NewClient[v1.GetTournamentByIDRequest, v1.GetTournamentByIDResponse](
 			httpClient,
 			baseURL+TournamentServiceGetTournamentByIDProcedure,
-			connect.WithSchema(tournamentServiceMethods.ByName("GetTournamentByID")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		updateTournament: connect.NewClient[v1.UpdateTournamentRequest, emptypb.Empty](
+		updateTournament: connect_go.NewClient[v1.UpdateTournamentRequest, emptypb.Empty](
 			httpClient,
 			baseURL+TournamentServiceUpdateTournamentProcedure,
-			connect.WithSchema(tournamentServiceMethods.ByName("UpdateTournament")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		createTournament: connect.NewClient[v1.CreateTournamentRequest, v1.CreateTournamentResponse](
+		createTournament: connect_go.NewClient[v1.CreateTournamentRequest, v1.CreateTournamentResponse](
 			httpClient,
 			baseURL+TournamentServiceCreateTournamentProcedure,
-			connect.WithSchema(tournamentServiceMethods.ByName("CreateTournament")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		deleteTournament: connect.NewClient[v1.DeleteTournamentRequest, v1.DeleteTournamentResponse](
+		deleteTournament: connect_go.NewClient[v1.DeleteTournamentRequest, v1.DeleteTournamentResponse](
 			httpClient,
 			baseURL+TournamentServiceDeleteTournamentProcedure,
-			connect.WithSchema(tournamentServiceMethods.ByName("DeleteTournament")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		changeTournamentStatus: connect.NewClient[v1.ChangeTournamentStatusRequest, emptypb.Empty](
+		changeTournamentStatus: connect_go.NewClient[v1.ChangeTournamentStatusRequest, emptypb.Empty](
 			httpClient,
 			baseURL+TournamentServiceChangeTournamentStatusProcedure,
-			connect.WithSchema(tournamentServiceMethods.ByName("ChangeTournamentStatus")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
 
 // tournamentServiceClient implements TournamentServiceClient.
 type tournamentServiceClient struct {
-	getTournaments         *connect.Client[v1.GetTournamentsRequestWrapper, v1.GetTournamentsResponse]
-	getTournamentByID      *connect.Client[v1.GetTournamentByIDRequest, v1.GetTournamentByIDResponse]
-	updateTournament       *connect.Client[v1.UpdateTournamentRequest, emptypb.Empty]
-	createTournament       *connect.Client[v1.CreateTournamentRequest, v1.CreateTournamentResponse]
-	deleteTournament       *connect.Client[v1.DeleteTournamentRequest, v1.DeleteTournamentResponse]
-	changeTournamentStatus *connect.Client[v1.ChangeTournamentStatusRequest, emptypb.Empty]
+	getTournaments         *connect_go.Client[v1.GetTournamentsRequestWrapper, v1.GetTournamentsResponse]
+	getTournamentByID      *connect_go.Client[v1.GetTournamentByIDRequest, v1.GetTournamentByIDResponse]
+	updateTournament       *connect_go.Client[v1.UpdateTournamentRequest, emptypb.Empty]
+	createTournament       *connect_go.Client[v1.CreateTournamentRequest, v1.CreateTournamentResponse]
+	deleteTournament       *connect_go.Client[v1.DeleteTournamentRequest, v1.DeleteTournamentResponse]
+	changeTournamentStatus *connect_go.Client[v1.ChangeTournamentStatusRequest, emptypb.Empty]
 }
 
 // GetTournaments calls tournament.v1.TournamentService.GetTournaments.
-func (c *tournamentServiceClient) GetTournaments(ctx context.Context, req *connect.Request[v1.GetTournamentsRequestWrapper]) (*connect.Response[v1.GetTournamentsResponse], error) {
+func (c *tournamentServiceClient) GetTournaments(ctx context.Context, req *connect_go.Request[v1.GetTournamentsRequestWrapper]) (*connect_go.Response[v1.GetTournamentsResponse], error) {
 	return c.getTournaments.CallUnary(ctx, req)
 }
 
 // GetTournamentByID calls tournament.v1.TournamentService.GetTournamentByID.
-func (c *tournamentServiceClient) GetTournamentByID(ctx context.Context, req *connect.Request[v1.GetTournamentByIDRequest]) (*connect.Response[v1.GetTournamentByIDResponse], error) {
+func (c *tournamentServiceClient) GetTournamentByID(ctx context.Context, req *connect_go.Request[v1.GetTournamentByIDRequest]) (*connect_go.Response[v1.GetTournamentByIDResponse], error) {
 	return c.getTournamentByID.CallUnary(ctx, req)
 }
 
 // UpdateTournament calls tournament.v1.TournamentService.UpdateTournament.
-func (c *tournamentServiceClient) UpdateTournament(ctx context.Context, req *connect.Request[v1.UpdateTournamentRequest]) (*connect.Response[emptypb.Empty], error) {
+func (c *tournamentServiceClient) UpdateTournament(ctx context.Context, req *connect_go.Request[v1.UpdateTournamentRequest]) (*connect_go.Response[emptypb.Empty], error) {
 	return c.updateTournament.CallUnary(ctx, req)
 }
 
 // CreateTournament calls tournament.v1.TournamentService.CreateTournament.
-func (c *tournamentServiceClient) CreateTournament(ctx context.Context, req *connect.Request[v1.CreateTournamentRequest]) (*connect.Response[v1.CreateTournamentResponse], error) {
+func (c *tournamentServiceClient) CreateTournament(ctx context.Context, req *connect_go.Request[v1.CreateTournamentRequest]) (*connect_go.Response[v1.CreateTournamentResponse], error) {
 	return c.createTournament.CallUnary(ctx, req)
 }
 
 // DeleteTournament calls tournament.v1.TournamentService.DeleteTournament.
-func (c *tournamentServiceClient) DeleteTournament(ctx context.Context, req *connect.Request[v1.DeleteTournamentRequest]) (*connect.Response[v1.DeleteTournamentResponse], error) {
+func (c *tournamentServiceClient) DeleteTournament(ctx context.Context, req *connect_go.Request[v1.DeleteTournamentRequest]) (*connect_go.Response[v1.DeleteTournamentResponse], error) {
 	return c.deleteTournament.CallUnary(ctx, req)
 }
 
 // ChangeTournamentStatus calls tournament.v1.TournamentService.ChangeTournamentStatus.
-func (c *tournamentServiceClient) ChangeTournamentStatus(ctx context.Context, req *connect.Request[v1.ChangeTournamentStatusRequest]) (*connect.Response[emptypb.Empty], error) {
+func (c *tournamentServiceClient) ChangeTournamentStatus(ctx context.Context, req *connect_go.Request[v1.ChangeTournamentStatusRequest]) (*connect_go.Response[emptypb.Empty], error) {
 	return c.changeTournamentStatus.CallUnary(ctx, req)
 }
 
 // TournamentServiceHandler is an implementation of the tournament.v1.TournamentService service.
 type TournamentServiceHandler interface {
-	GetTournaments(context.Context, *connect.Request[v1.GetTournamentsRequestWrapper]) (*connect.Response[v1.GetTournamentsResponse], error)
-	GetTournamentByID(context.Context, *connect.Request[v1.GetTournamentByIDRequest]) (*connect.Response[v1.GetTournamentByIDResponse], error)
-	UpdateTournament(context.Context, *connect.Request[v1.UpdateTournamentRequest]) (*connect.Response[emptypb.Empty], error)
-	CreateTournament(context.Context, *connect.Request[v1.CreateTournamentRequest]) (*connect.Response[v1.CreateTournamentResponse], error)
-	DeleteTournament(context.Context, *connect.Request[v1.DeleteTournamentRequest]) (*connect.Response[v1.DeleteTournamentResponse], error)
-	ChangeTournamentStatus(context.Context, *connect.Request[v1.ChangeTournamentStatusRequest]) (*connect.Response[emptypb.Empty], error)
+	GetTournaments(context.Context, *connect_go.Request[v1.GetTournamentsRequestWrapper]) (*connect_go.Response[v1.GetTournamentsResponse], error)
+	GetTournamentByID(context.Context, *connect_go.Request[v1.GetTournamentByIDRequest]) (*connect_go.Response[v1.GetTournamentByIDResponse], error)
+	UpdateTournament(context.Context, *connect_go.Request[v1.UpdateTournamentRequest]) (*connect_go.Response[emptypb.Empty], error)
+	CreateTournament(context.Context, *connect_go.Request[v1.CreateTournamentRequest]) (*connect_go.Response[v1.CreateTournamentResponse], error)
+	DeleteTournament(context.Context, *connect_go.Request[v1.DeleteTournamentRequest]) (*connect_go.Response[v1.DeleteTournamentResponse], error)
+	ChangeTournamentStatus(context.Context, *connect_go.Request[v1.ChangeTournamentStatusRequest]) (*connect_go.Response[emptypb.Empty], error)
 }
 
 // NewTournamentServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -169,43 +162,36 @@ type TournamentServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewTournamentServiceHandler(svc TournamentServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	tournamentServiceMethods := v1.File_tournament_v1_tournament_service_proto.Services().ByName("TournamentService").Methods()
-	tournamentServiceGetTournamentsHandler := connect.NewUnaryHandler(
+func NewTournamentServiceHandler(svc TournamentServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
+	tournamentServiceGetTournamentsHandler := connect_go.NewUnaryHandler(
 		TournamentServiceGetTournamentsProcedure,
 		svc.GetTournaments,
-		connect.WithSchema(tournamentServiceMethods.ByName("GetTournaments")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	tournamentServiceGetTournamentByIDHandler := connect.NewUnaryHandler(
+	tournamentServiceGetTournamentByIDHandler := connect_go.NewUnaryHandler(
 		TournamentServiceGetTournamentByIDProcedure,
 		svc.GetTournamentByID,
-		connect.WithSchema(tournamentServiceMethods.ByName("GetTournamentByID")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	tournamentServiceUpdateTournamentHandler := connect.NewUnaryHandler(
+	tournamentServiceUpdateTournamentHandler := connect_go.NewUnaryHandler(
 		TournamentServiceUpdateTournamentProcedure,
 		svc.UpdateTournament,
-		connect.WithSchema(tournamentServiceMethods.ByName("UpdateTournament")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	tournamentServiceCreateTournamentHandler := connect.NewUnaryHandler(
+	tournamentServiceCreateTournamentHandler := connect_go.NewUnaryHandler(
 		TournamentServiceCreateTournamentProcedure,
 		svc.CreateTournament,
-		connect.WithSchema(tournamentServiceMethods.ByName("CreateTournament")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	tournamentServiceDeleteTournamentHandler := connect.NewUnaryHandler(
+	tournamentServiceDeleteTournamentHandler := connect_go.NewUnaryHandler(
 		TournamentServiceDeleteTournamentProcedure,
 		svc.DeleteTournament,
-		connect.WithSchema(tournamentServiceMethods.ByName("DeleteTournament")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	tournamentServiceChangeTournamentStatusHandler := connect.NewUnaryHandler(
+	tournamentServiceChangeTournamentStatusHandler := connect_go.NewUnaryHandler(
 		TournamentServiceChangeTournamentStatusProcedure,
 		svc.ChangeTournamentStatus,
-		connect.WithSchema(tournamentServiceMethods.ByName("ChangeTournamentStatus")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/tournament.v1.TournamentService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -230,26 +216,26 @@ func NewTournamentServiceHandler(svc TournamentServiceHandler, opts ...connect.H
 // UnimplementedTournamentServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTournamentServiceHandler struct{}
 
-func (UnimplementedTournamentServiceHandler) GetTournaments(context.Context, *connect.Request[v1.GetTournamentsRequestWrapper]) (*connect.Response[v1.GetTournamentsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tournament.v1.TournamentService.GetTournaments is not implemented"))
+func (UnimplementedTournamentServiceHandler) GetTournaments(context.Context, *connect_go.Request[v1.GetTournamentsRequestWrapper]) (*connect_go.Response[v1.GetTournamentsResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("tournament.v1.TournamentService.GetTournaments is not implemented"))
 }
 
-func (UnimplementedTournamentServiceHandler) GetTournamentByID(context.Context, *connect.Request[v1.GetTournamentByIDRequest]) (*connect.Response[v1.GetTournamentByIDResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tournament.v1.TournamentService.GetTournamentByID is not implemented"))
+func (UnimplementedTournamentServiceHandler) GetTournamentByID(context.Context, *connect_go.Request[v1.GetTournamentByIDRequest]) (*connect_go.Response[v1.GetTournamentByIDResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("tournament.v1.TournamentService.GetTournamentByID is not implemented"))
 }
 
-func (UnimplementedTournamentServiceHandler) UpdateTournament(context.Context, *connect.Request[v1.UpdateTournamentRequest]) (*connect.Response[emptypb.Empty], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tournament.v1.TournamentService.UpdateTournament is not implemented"))
+func (UnimplementedTournamentServiceHandler) UpdateTournament(context.Context, *connect_go.Request[v1.UpdateTournamentRequest]) (*connect_go.Response[emptypb.Empty], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("tournament.v1.TournamentService.UpdateTournament is not implemented"))
 }
 
-func (UnimplementedTournamentServiceHandler) CreateTournament(context.Context, *connect.Request[v1.CreateTournamentRequest]) (*connect.Response[v1.CreateTournamentResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tournament.v1.TournamentService.CreateTournament is not implemented"))
+func (UnimplementedTournamentServiceHandler) CreateTournament(context.Context, *connect_go.Request[v1.CreateTournamentRequest]) (*connect_go.Response[v1.CreateTournamentResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("tournament.v1.TournamentService.CreateTournament is not implemented"))
 }
 
-func (UnimplementedTournamentServiceHandler) DeleteTournament(context.Context, *connect.Request[v1.DeleteTournamentRequest]) (*connect.Response[v1.DeleteTournamentResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tournament.v1.TournamentService.DeleteTournament is not implemented"))
+func (UnimplementedTournamentServiceHandler) DeleteTournament(context.Context, *connect_go.Request[v1.DeleteTournamentRequest]) (*connect_go.Response[v1.DeleteTournamentResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("tournament.v1.TournamentService.DeleteTournament is not implemented"))
 }
 
-func (UnimplementedTournamentServiceHandler) ChangeTournamentStatus(context.Context, *connect.Request[v1.ChangeTournamentStatusRequest]) (*connect.Response[emptypb.Empty], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tournament.v1.TournamentService.ChangeTournamentStatus is not implemented"))
+func (UnimplementedTournamentServiceHandler) ChangeTournamentStatus(context.Context, *connect_go.Request[v1.ChangeTournamentStatusRequest]) (*connect_go.Response[emptypb.Empty], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("tournament.v1.TournamentService.ChangeTournamentStatus is not implemented"))
 }

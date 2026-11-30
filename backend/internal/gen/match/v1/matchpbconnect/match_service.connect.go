@@ -6,9 +6,9 @@ package matchpbconnect
 
 import (
 	v1 "backend/internal/gen/match/v1"
-	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+	connect_go "github.com/bufbuild/connect-go"
 	http "net/http"
 	strings "strings"
 )
@@ -18,7 +18,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect_go.IsAtLeastVersion0_1_0
 
 const (
 	// MatchServiceName is the fully-qualified name of the MatchService service.
@@ -39,7 +39,7 @@ const (
 
 // MatchServiceClient is a client for the match.v1.MatchService service.
 type MatchServiceClient interface {
-	AddMatches(context.Context, *connect.Request[v1.AddMatchesRequest]) (*connect.Response[v1.AddMatchesResponse], error)
+	AddMatches(context.Context, *connect_go.Request[v1.AddMatchesRequest]) (*connect_go.Response[v1.AddMatchesResponse], error)
 }
 
 // NewMatchServiceClient constructs a client for the match.v1.MatchService service. By default, it
@@ -49,32 +49,30 @@ type MatchServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewMatchServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MatchServiceClient {
+func NewMatchServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) MatchServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	matchServiceMethods := v1.File_match_v1_match_service_proto.Services().ByName("MatchService").Methods()
 	return &matchServiceClient{
-		addMatches: connect.NewClient[v1.AddMatchesRequest, v1.AddMatchesResponse](
+		addMatches: connect_go.NewClient[v1.AddMatchesRequest, v1.AddMatchesResponse](
 			httpClient,
 			baseURL+MatchServiceAddMatchesProcedure,
-			connect.WithSchema(matchServiceMethods.ByName("AddMatches")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
 
 // matchServiceClient implements MatchServiceClient.
 type matchServiceClient struct {
-	addMatches *connect.Client[v1.AddMatchesRequest, v1.AddMatchesResponse]
+	addMatches *connect_go.Client[v1.AddMatchesRequest, v1.AddMatchesResponse]
 }
 
 // AddMatches calls match.v1.MatchService.AddMatches.
-func (c *matchServiceClient) AddMatches(ctx context.Context, req *connect.Request[v1.AddMatchesRequest]) (*connect.Response[v1.AddMatchesResponse], error) {
+func (c *matchServiceClient) AddMatches(ctx context.Context, req *connect_go.Request[v1.AddMatchesRequest]) (*connect_go.Response[v1.AddMatchesResponse], error) {
 	return c.addMatches.CallUnary(ctx, req)
 }
 
 // MatchServiceHandler is an implementation of the match.v1.MatchService service.
 type MatchServiceHandler interface {
-	AddMatches(context.Context, *connect.Request[v1.AddMatchesRequest]) (*connect.Response[v1.AddMatchesResponse], error)
+	AddMatches(context.Context, *connect_go.Request[v1.AddMatchesRequest]) (*connect_go.Response[v1.AddMatchesResponse], error)
 }
 
 // NewMatchServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -82,13 +80,11 @@ type MatchServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewMatchServiceHandler(svc MatchServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	matchServiceMethods := v1.File_match_v1_match_service_proto.Services().ByName("MatchService").Methods()
-	matchServiceAddMatchesHandler := connect.NewUnaryHandler(
+func NewMatchServiceHandler(svc MatchServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
+	matchServiceAddMatchesHandler := connect_go.NewUnaryHandler(
 		MatchServiceAddMatchesProcedure,
 		svc.AddMatches,
-		connect.WithSchema(matchServiceMethods.ByName("AddMatches")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/match.v1.MatchService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -103,6 +99,6 @@ func NewMatchServiceHandler(svc MatchServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedMatchServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMatchServiceHandler struct{}
 
-func (UnimplementedMatchServiceHandler) AddMatches(context.Context, *connect.Request[v1.AddMatchesRequest]) (*connect.Response[v1.AddMatchesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("match.v1.MatchService.AddMatches is not implemented"))
+func (UnimplementedMatchServiceHandler) AddMatches(context.Context, *connect_go.Request[v1.AddMatchesRequest]) (*connect_go.Response[v1.AddMatchesResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("match.v1.MatchService.AddMatches is not implemented"))
 }

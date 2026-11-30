@@ -6,9 +6,9 @@ package playerpbconnect
 
 import (
 	v1 "backend/internal/gen/player/v1"
-	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+	connect_go "github.com/bufbuild/connect-go"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
@@ -19,7 +19,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect_go.IsAtLeastVersion0_1_0
 
 const (
 	// PlayerServiceName is the fully-qualified name of the PlayerService service.
@@ -43,8 +43,8 @@ const (
 
 // PlayerServiceClient is a client for the player.v1.PlayerService service.
 type PlayerServiceClient interface {
-	GetPlayer(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[v1.GetPlayerResponse], error)
-	GetPlayersByTournamentID(context.Context, *connect.Request[v1.GetPlayersByTournamentIDRequest]) (*connect.Response[v1.GetPlayersByTournamentIDResponse], error)
+	GetPlayer(context.Context, *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.GetPlayerResponse], error)
+	GetPlayersByTournamentID(context.Context, *connect_go.Request[v1.GetPlayersByTournamentIDRequest]) (*connect_go.Response[v1.GetPlayersByTournamentIDResponse], error)
 }
 
 // NewPlayerServiceClient constructs a client for the player.v1.PlayerService service. By default,
@@ -54,45 +54,42 @@ type PlayerServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewPlayerServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) PlayerServiceClient {
+func NewPlayerServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) PlayerServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	playerServiceMethods := v1.File_player_v1_player_service_proto.Services().ByName("PlayerService").Methods()
 	return &playerServiceClient{
-		getPlayer: connect.NewClient[emptypb.Empty, v1.GetPlayerResponse](
+		getPlayer: connect_go.NewClient[emptypb.Empty, v1.GetPlayerResponse](
 			httpClient,
 			baseURL+PlayerServiceGetPlayerProcedure,
-			connect.WithSchema(playerServiceMethods.ByName("GetPlayer")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		getPlayersByTournamentID: connect.NewClient[v1.GetPlayersByTournamentIDRequest, v1.GetPlayersByTournamentIDResponse](
+		getPlayersByTournamentID: connect_go.NewClient[v1.GetPlayersByTournamentIDRequest, v1.GetPlayersByTournamentIDResponse](
 			httpClient,
 			baseURL+PlayerServiceGetPlayersByTournamentIDProcedure,
-			connect.WithSchema(playerServiceMethods.ByName("GetPlayersByTournamentID")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
 
 // playerServiceClient implements PlayerServiceClient.
 type playerServiceClient struct {
-	getPlayer                *connect.Client[emptypb.Empty, v1.GetPlayerResponse]
-	getPlayersByTournamentID *connect.Client[v1.GetPlayersByTournamentIDRequest, v1.GetPlayersByTournamentIDResponse]
+	getPlayer                *connect_go.Client[emptypb.Empty, v1.GetPlayerResponse]
+	getPlayersByTournamentID *connect_go.Client[v1.GetPlayersByTournamentIDRequest, v1.GetPlayersByTournamentIDResponse]
 }
 
 // GetPlayer calls player.v1.PlayerService.GetPlayer.
-func (c *playerServiceClient) GetPlayer(ctx context.Context, req *connect.Request[emptypb.Empty]) (*connect.Response[v1.GetPlayerResponse], error) {
+func (c *playerServiceClient) GetPlayer(ctx context.Context, req *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.GetPlayerResponse], error) {
 	return c.getPlayer.CallUnary(ctx, req)
 }
 
 // GetPlayersByTournamentID calls player.v1.PlayerService.GetPlayersByTournamentID.
-func (c *playerServiceClient) GetPlayersByTournamentID(ctx context.Context, req *connect.Request[v1.GetPlayersByTournamentIDRequest]) (*connect.Response[v1.GetPlayersByTournamentIDResponse], error) {
+func (c *playerServiceClient) GetPlayersByTournamentID(ctx context.Context, req *connect_go.Request[v1.GetPlayersByTournamentIDRequest]) (*connect_go.Response[v1.GetPlayersByTournamentIDResponse], error) {
 	return c.getPlayersByTournamentID.CallUnary(ctx, req)
 }
 
 // PlayerServiceHandler is an implementation of the player.v1.PlayerService service.
 type PlayerServiceHandler interface {
-	GetPlayer(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[v1.GetPlayerResponse], error)
-	GetPlayersByTournamentID(context.Context, *connect.Request[v1.GetPlayersByTournamentIDRequest]) (*connect.Response[v1.GetPlayersByTournamentIDResponse], error)
+	GetPlayer(context.Context, *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.GetPlayerResponse], error)
+	GetPlayersByTournamentID(context.Context, *connect_go.Request[v1.GetPlayersByTournamentIDRequest]) (*connect_go.Response[v1.GetPlayersByTournamentIDResponse], error)
 }
 
 // NewPlayerServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -100,19 +97,16 @@ type PlayerServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewPlayerServiceHandler(svc PlayerServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	playerServiceMethods := v1.File_player_v1_player_service_proto.Services().ByName("PlayerService").Methods()
-	playerServiceGetPlayerHandler := connect.NewUnaryHandler(
+func NewPlayerServiceHandler(svc PlayerServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
+	playerServiceGetPlayerHandler := connect_go.NewUnaryHandler(
 		PlayerServiceGetPlayerProcedure,
 		svc.GetPlayer,
-		connect.WithSchema(playerServiceMethods.ByName("GetPlayer")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	playerServiceGetPlayersByTournamentIDHandler := connect.NewUnaryHandler(
+	playerServiceGetPlayersByTournamentIDHandler := connect_go.NewUnaryHandler(
 		PlayerServiceGetPlayersByTournamentIDProcedure,
 		svc.GetPlayersByTournamentID,
-		connect.WithSchema(playerServiceMethods.ByName("GetPlayersByTournamentID")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/player.v1.PlayerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -129,10 +123,10 @@ func NewPlayerServiceHandler(svc PlayerServiceHandler, opts ...connect.HandlerOp
 // UnimplementedPlayerServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPlayerServiceHandler struct{}
 
-func (UnimplementedPlayerServiceHandler) GetPlayer(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[v1.GetPlayerResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("player.v1.PlayerService.GetPlayer is not implemented"))
+func (UnimplementedPlayerServiceHandler) GetPlayer(context.Context, *connect_go.Request[emptypb.Empty]) (*connect_go.Response[v1.GetPlayerResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("player.v1.PlayerService.GetPlayer is not implemented"))
 }
 
-func (UnimplementedPlayerServiceHandler) GetPlayersByTournamentID(context.Context, *connect.Request[v1.GetPlayersByTournamentIDRequest]) (*connect.Response[v1.GetPlayersByTournamentIDResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("player.v1.PlayerService.GetPlayersByTournamentID is not implemented"))
+func (UnimplementedPlayerServiceHandler) GetPlayersByTournamentID(context.Context, *connect_go.Request[v1.GetPlayersByTournamentIDRequest]) (*connect_go.Response[v1.GetPlayersByTournamentIDResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("player.v1.PlayerService.GetPlayersByTournamentID is not implemented"))
 }

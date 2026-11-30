@@ -6,9 +6,9 @@ package participantpbconnect
 
 import (
 	v1 "backend/internal/gen/participant/v1"
-	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+	connect_go "github.com/bufbuild/connect-go"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
@@ -19,7 +19,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect_go.IsAtLeastVersion0_1_0
 
 const (
 	// ParticipantServiceName is the fully-qualified name of the ParticipantService service.
@@ -44,8 +44,8 @@ const (
 
 // ParticipantServiceClient is a client for the participant.v1.ParticipantService service.
 type ParticipantServiceClient interface {
-	GetParticipantsByTournamentID(context.Context, *connect.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect.Response[v1.GetParticipantsByTournamentIDResponse], error)
-	DeleteTournamentParticipantByID(context.Context, *connect.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect.Response[emptypb.Empty], error)
+	GetParticipantsByTournamentID(context.Context, *connect_go.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect_go.Response[v1.GetParticipantsByTournamentIDResponse], error)
+	DeleteTournamentParticipantByID(context.Context, *connect_go.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect_go.Response[emptypb.Empty], error)
 }
 
 // NewParticipantServiceClient constructs a client for the participant.v1.ParticipantService
@@ -55,47 +55,44 @@ type ParticipantServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewParticipantServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ParticipantServiceClient {
+func NewParticipantServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) ParticipantServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	participantServiceMethods := v1.File_participant_v1_participant_service_proto.Services().ByName("ParticipantService").Methods()
 	return &participantServiceClient{
-		getParticipantsByTournamentID: connect.NewClient[v1.GetParticipantsByTournamentIDRequest, v1.GetParticipantsByTournamentIDResponse](
+		getParticipantsByTournamentID: connect_go.NewClient[v1.GetParticipantsByTournamentIDRequest, v1.GetParticipantsByTournamentIDResponse](
 			httpClient,
 			baseURL+ParticipantServiceGetParticipantsByTournamentIDProcedure,
-			connect.WithSchema(participantServiceMethods.ByName("GetParticipantsByTournamentID")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
-		deleteTournamentParticipantByID: connect.NewClient[v1.DeleteTournamentParticipantByIDRequest, emptypb.Empty](
+		deleteTournamentParticipantByID: connect_go.NewClient[v1.DeleteTournamentParticipantByIDRequest, emptypb.Empty](
 			httpClient,
 			baseURL+ParticipantServiceDeleteTournamentParticipantByIDProcedure,
-			connect.WithSchema(participantServiceMethods.ByName("DeleteTournamentParticipantByID")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
 
 // participantServiceClient implements ParticipantServiceClient.
 type participantServiceClient struct {
-	getParticipantsByTournamentID   *connect.Client[v1.GetParticipantsByTournamentIDRequest, v1.GetParticipantsByTournamentIDResponse]
-	deleteTournamentParticipantByID *connect.Client[v1.DeleteTournamentParticipantByIDRequest, emptypb.Empty]
+	getParticipantsByTournamentID   *connect_go.Client[v1.GetParticipantsByTournamentIDRequest, v1.GetParticipantsByTournamentIDResponse]
+	deleteTournamentParticipantByID *connect_go.Client[v1.DeleteTournamentParticipantByIDRequest, emptypb.Empty]
 }
 
 // GetParticipantsByTournamentID calls
 // participant.v1.ParticipantService.GetParticipantsByTournamentID.
-func (c *participantServiceClient) GetParticipantsByTournamentID(ctx context.Context, req *connect.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect.Response[v1.GetParticipantsByTournamentIDResponse], error) {
+func (c *participantServiceClient) GetParticipantsByTournamentID(ctx context.Context, req *connect_go.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect_go.Response[v1.GetParticipantsByTournamentIDResponse], error) {
 	return c.getParticipantsByTournamentID.CallUnary(ctx, req)
 }
 
 // DeleteTournamentParticipantByID calls
 // participant.v1.ParticipantService.DeleteTournamentParticipantByID.
-func (c *participantServiceClient) DeleteTournamentParticipantByID(ctx context.Context, req *connect.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect.Response[emptypb.Empty], error) {
+func (c *participantServiceClient) DeleteTournamentParticipantByID(ctx context.Context, req *connect_go.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect_go.Response[emptypb.Empty], error) {
 	return c.deleteTournamentParticipantByID.CallUnary(ctx, req)
 }
 
 // ParticipantServiceHandler is an implementation of the participant.v1.ParticipantService service.
 type ParticipantServiceHandler interface {
-	GetParticipantsByTournamentID(context.Context, *connect.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect.Response[v1.GetParticipantsByTournamentIDResponse], error)
-	DeleteTournamentParticipantByID(context.Context, *connect.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect.Response[emptypb.Empty], error)
+	GetParticipantsByTournamentID(context.Context, *connect_go.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect_go.Response[v1.GetParticipantsByTournamentIDResponse], error)
+	DeleteTournamentParticipantByID(context.Context, *connect_go.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect_go.Response[emptypb.Empty], error)
 }
 
 // NewParticipantServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -103,19 +100,16 @@ type ParticipantServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewParticipantServiceHandler(svc ParticipantServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	participantServiceMethods := v1.File_participant_v1_participant_service_proto.Services().ByName("ParticipantService").Methods()
-	participantServiceGetParticipantsByTournamentIDHandler := connect.NewUnaryHandler(
+func NewParticipantServiceHandler(svc ParticipantServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
+	participantServiceGetParticipantsByTournamentIDHandler := connect_go.NewUnaryHandler(
 		ParticipantServiceGetParticipantsByTournamentIDProcedure,
 		svc.GetParticipantsByTournamentID,
-		connect.WithSchema(participantServiceMethods.ByName("GetParticipantsByTournamentID")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
-	participantServiceDeleteTournamentParticipantByIDHandler := connect.NewUnaryHandler(
+	participantServiceDeleteTournamentParticipantByIDHandler := connect_go.NewUnaryHandler(
 		ParticipantServiceDeleteTournamentParticipantByIDProcedure,
 		svc.DeleteTournamentParticipantByID,
-		connect.WithSchema(participantServiceMethods.ByName("DeleteTournamentParticipantByID")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/participant.v1.ParticipantService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -132,10 +126,10 @@ func NewParticipantServiceHandler(svc ParticipantServiceHandler, opts ...connect
 // UnimplementedParticipantServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedParticipantServiceHandler struct{}
 
-func (UnimplementedParticipantServiceHandler) GetParticipantsByTournamentID(context.Context, *connect.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect.Response[v1.GetParticipantsByTournamentIDResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("participant.v1.ParticipantService.GetParticipantsByTournamentID is not implemented"))
+func (UnimplementedParticipantServiceHandler) GetParticipantsByTournamentID(context.Context, *connect_go.Request[v1.GetParticipantsByTournamentIDRequest]) (*connect_go.Response[v1.GetParticipantsByTournamentIDResponse], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("participant.v1.ParticipantService.GetParticipantsByTournamentID is not implemented"))
 }
 
-func (UnimplementedParticipantServiceHandler) DeleteTournamentParticipantByID(context.Context, *connect.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect.Response[emptypb.Empty], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("participant.v1.ParticipantService.DeleteTournamentParticipantByID is not implemented"))
+func (UnimplementedParticipantServiceHandler) DeleteTournamentParticipantByID(context.Context, *connect_go.Request[v1.DeleteTournamentParticipantByIDRequest]) (*connect_go.Response[emptypb.Empty], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("participant.v1.ParticipantService.DeleteTournamentParticipantByID is not implemented"))
 }

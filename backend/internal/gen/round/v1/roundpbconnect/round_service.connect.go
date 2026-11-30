@@ -6,9 +6,9 @@ package roundpbconnect
 
 import (
 	v1 "backend/internal/gen/round/v1"
-	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+	connect_go "github.com/bufbuild/connect-go"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
@@ -19,7 +19,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect_go.IsAtLeastVersion0_1_0
 
 const (
 	// RoundServiceName is the fully-qualified name of the RoundService service.
@@ -41,7 +41,7 @@ const (
 
 // RoundServiceClient is a client for the round.v1.RoundService service.
 type RoundServiceClient interface {
-	ReplaceRounds(context.Context, *connect.Request[v1.ReplaceRoundsRequest]) (*connect.Response[emptypb.Empty], error)
+	ReplaceRounds(context.Context, *connect_go.Request[v1.ReplaceRoundsRequest]) (*connect_go.Response[emptypb.Empty], error)
 }
 
 // NewRoundServiceClient constructs a client for the round.v1.RoundService service. By default, it
@@ -51,32 +51,30 @@ type RoundServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewRoundServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) RoundServiceClient {
+func NewRoundServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) RoundServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	roundServiceMethods := v1.File_round_v1_round_service_proto.Services().ByName("RoundService").Methods()
 	return &roundServiceClient{
-		replaceRounds: connect.NewClient[v1.ReplaceRoundsRequest, emptypb.Empty](
+		replaceRounds: connect_go.NewClient[v1.ReplaceRoundsRequest, emptypb.Empty](
 			httpClient,
 			baseURL+RoundServiceReplaceRoundsProcedure,
-			connect.WithSchema(roundServiceMethods.ByName("ReplaceRounds")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
 
 // roundServiceClient implements RoundServiceClient.
 type roundServiceClient struct {
-	replaceRounds *connect.Client[v1.ReplaceRoundsRequest, emptypb.Empty]
+	replaceRounds *connect_go.Client[v1.ReplaceRoundsRequest, emptypb.Empty]
 }
 
 // ReplaceRounds calls round.v1.RoundService.ReplaceRounds.
-func (c *roundServiceClient) ReplaceRounds(ctx context.Context, req *connect.Request[v1.ReplaceRoundsRequest]) (*connect.Response[emptypb.Empty], error) {
+func (c *roundServiceClient) ReplaceRounds(ctx context.Context, req *connect_go.Request[v1.ReplaceRoundsRequest]) (*connect_go.Response[emptypb.Empty], error) {
 	return c.replaceRounds.CallUnary(ctx, req)
 }
 
 // RoundServiceHandler is an implementation of the round.v1.RoundService service.
 type RoundServiceHandler interface {
-	ReplaceRounds(context.Context, *connect.Request[v1.ReplaceRoundsRequest]) (*connect.Response[emptypb.Empty], error)
+	ReplaceRounds(context.Context, *connect_go.Request[v1.ReplaceRoundsRequest]) (*connect_go.Response[emptypb.Empty], error)
 }
 
 // NewRoundServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -84,13 +82,11 @@ type RoundServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewRoundServiceHandler(svc RoundServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	roundServiceMethods := v1.File_round_v1_round_service_proto.Services().ByName("RoundService").Methods()
-	roundServiceReplaceRoundsHandler := connect.NewUnaryHandler(
+func NewRoundServiceHandler(svc RoundServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
+	roundServiceReplaceRoundsHandler := connect_go.NewUnaryHandler(
 		RoundServiceReplaceRoundsProcedure,
 		svc.ReplaceRounds,
-		connect.WithSchema(roundServiceMethods.ByName("ReplaceRounds")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/round.v1.RoundService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -105,6 +101,6 @@ func NewRoundServiceHandler(svc RoundServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedRoundServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedRoundServiceHandler struct{}
 
-func (UnimplementedRoundServiceHandler) ReplaceRounds(context.Context, *connect.Request[v1.ReplaceRoundsRequest]) (*connect.Response[emptypb.Empty], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("round.v1.RoundService.ReplaceRounds is not implemented"))
+func (UnimplementedRoundServiceHandler) ReplaceRounds(context.Context, *connect_go.Request[v1.ReplaceRoundsRequest]) (*connect_go.Response[emptypb.Empty], error) {
+	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("round.v1.RoundService.ReplaceRounds is not implemented"))
 }
