@@ -177,6 +177,24 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 				),
 				'[]'::json
 			) AS participants,
+			json_build_object(
+				'winner_next_match',
+				(
+					SELECT json_build_object(
+						'id', m1.id
+					)
+					FROM gd_matches m1
+					WHERE m1.id = m.winner_next_match_id
+				)
+				'loser_next_match', 
+				(
+					SELECT json_build_object(
+						'id', m1.id
+					)
+					FROM gd_matches m1
+					WHERE m1.id = m.loser_next_match_id
+				)
+			) AS matches
 		FROM
 			gd_matches m
 		JOIN
