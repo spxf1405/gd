@@ -151,7 +151,6 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 
 	defer tx.Rollback(ctx)
 
-	
 	var selectMatchForUpdateQuery = `
 		SELECT
 			t.status AS tournament_status,
@@ -221,7 +220,7 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 		ParticipantName string `json:"participant_name"`
 		Slot            int    `json:"slot"`
 		Score           int    `json:"score"`
-		IsWinner		bool   `json:"isWinner"`
+		IsWinner        bool   `json:"isWinner"`
 	}
 
 	type NextMatch struct {
@@ -248,13 +247,13 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 	}
 
 	err = json.Unmarshal(participantsRaw, &participants)
-	if err != nil {	
+	if err != nil {
 		logger.Error("participants are not correct")
 		return err
 	}
 
 	err = json.Unmarshal(nextMatchesRaw, &nextMatches)
-	if err != nil {	
+	if err != nil {
 		logger.Error("participants are not correct")
 		return err
 	}
@@ -269,11 +268,21 @@ func (r *MatchRepository) setWinner(ctx context.Context, matchId string, winnerP
 	isExistingWinner := false
 
 	for _, participant := range participants {
-		if (participant.is)
 		if participant.ParticipantID == winnerParticipantId {
 			isWinnerIdExist = true
-			
 		}
+	}
+
+	if nextMatches.Loser.Status == int16(matchpb.Status_COMPLETED) || nextMatches.Loser.Status == int16(matchpb.Status_WALKOVER) {
+		var eMsg = "The loser's next match is already finished. You cannot perform this action!"
+		logger.Error(eMsg)
+		return errors.New(eMsg)
+	}
+
+	if nextMatches.Winner.Status == int16(matchpb.Status_COMPLETED) || nextMatches.Winner.Status == int16(matchpb.Status_WALKOVER) {
+		var eMsg = "The winner's next match is already finished. You cannot perform this action!"
+		logger.Error(eMsg)
+		return errors.New(eMsg)
 	}
 
 	if !isWinnerIdExist {
